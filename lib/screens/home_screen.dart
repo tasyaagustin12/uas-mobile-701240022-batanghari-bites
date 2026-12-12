@@ -50,13 +50,17 @@ class _HomeScreenState extends State<HomeScreen> {
     return 'Rp ${buffer.toString()}';
   }
 
-  Widget _buildFotoProduk(String assetPath, {double? height, BoxFit fit = BoxFit.cover}) {
+  Widget _buildFotoProduk(
+    String assetPath, {
+    double? height,
+    BoxFit fit = BoxFit.cover,
+  }) {
     return Image.asset(
       assetPath,
       height: height,
       width: double.infinity,
       fit: fit,
-      errorBuilder: (_, __, ___) => Container(
+      errorBuilder: (_, _, _) => Container(
         height: height,
         color: _kremKartu,
         alignment: Alignment.center,
@@ -101,7 +105,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         IconButton(
                           onPressed: () => Navigator.pop(sheetContext),
-                          icon: const Icon(Icons.arrow_back_rounded, color: _hijauUtama),
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: _hijauUtama,
+                          ),
                         ),
                         const Text(
                           'Detail Produk',
@@ -123,7 +130,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: _kremKartu,
                           borderRadius: BorderRadius.circular(8),
@@ -172,7 +182,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         const Text(
                           'Jumlah:',
-                          style: TextStyle(fontWeight: FontWeight.w600, color: _teksGelap),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: _teksGelap,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         IconButton.outlined(
@@ -212,9 +225,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       onPressed: produk.stok <= 0
                           ? null
                           : () {
-                              context
-                                  .read<ProdukProvider>()
-                                  .tambahKeKeranjang(produk, jumlah: jumlah);
+                              context.read<ProdukProvider>().tambahKeKeranjang(
+                                produk,
+                                jumlah: jumlah,
+                              );
                               Navigator.pop(sheetContext);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -267,7 +281,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       IconButton(
                         onPressed: () => Navigator.pop(sheetContext, false),
-                        icon: const Icon(Icons.arrow_back_rounded, color: _hijauUtama),
+                        icon: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: _hijauUtama,
+                        ),
                       ),
                       const Expanded(
                         child: Text(
@@ -292,8 +309,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       fillColor: Colors.white,
                       border: OutlineInputBorder(),
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Nama wajib diisi'
+                        : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -330,7 +348,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       const Text(
                         'Total bayar',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       Text(
                         _formatRupiah(provider.totalHargaKeranjang),
@@ -479,7 +500,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
-                        value: selectedKategori,
+                        initialValue: selectedKategori,
                         decoration: const InputDecoration(
                           labelText: 'Kategori',
                           filled: true,
@@ -487,7 +508,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           border: OutlineInputBorder(),
                         ),
                         items: kategoriList
-                            .map((k) => DropdownMenuItem(value: k, child: Text(k)))
+                            .map(
+                              (k) => DropdownMenuItem(value: k, child: Text(k)),
+                            )
                             .toList(),
                         onChanged: (v) {
                           if (v != null) {
@@ -497,7 +520,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
-                        value: selectedGambar,
+                        initialValue: selectedGambar,
                         decoration: const InputDecoration(
                           labelText: 'Foto Produk (Assets)',
                           filled: true,
@@ -667,7 +690,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 'assets/images/Logo.png',
                 height: 44,
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Icon(
+                errorBuilder: (_, _, _) => const Icon(
                   Icons.eco_rounded,
                   color: _hijauUtama,
                   size: 36,
@@ -723,7 +746,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: -4,
                     top: -4,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFB45309),
                         borderRadius: BorderRadius.circular(999),
@@ -796,7 +822,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final filtered = provider.items.where((item) {
       final cocokKategori = cocokDenganChip(item, _selectedKategori);
-      final cocokCari = _searchQuery.trim().isEmpty ||
+      final cocokCari =
+          _searchQuery.trim().isEmpty ||
           item.nama.toLowerCase().contains(_searchQuery.toLowerCase());
       return cocokKategori && cocokCari;
     }).toList();
@@ -829,10 +856,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 SizedBox(height: 2),
                 Text(
                   'Cita rasa Jambi dalam setiap gigitan',
-                  style: TextStyle(
-                    color: Color(0xFFDCE7DF),
-                    fontSize: 12.5,
-                  ),
+                  style: TextStyle(color: Color(0xFFDCE7DF), fontSize: 12.5),
                 ),
               ],
             ),
@@ -868,7 +892,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,
               itemCount: kategoriChips.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final chip = kategoriChips[index];
                 final aktif = _selectedKategori == chip;
@@ -898,9 +922,7 @@ class _HomeScreenState extends State<HomeScreen> {
           else if (filtered.isEmpty)
             const Padding(
               padding: EdgeInsets.all(32),
-              child: Center(
-                child: Text('Produk tidak ditemukan.'),
-              ),
+              child: Center(child: Text('Produk tidak ditemukan.')),
             )
           else
             GridView.builder(
@@ -953,7 +975,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               const SizedBox(height: 6),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Expanded(
                                     child: Text(
@@ -970,8 +993,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? null
                                         : () {
                                             provider.tambahKeKeranjang(item);
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
                                               SnackBar(
                                                 duration: const Duration(
                                                   milliseconds: 900,
@@ -1056,7 +1080,7 @@ class _HomeScreenState extends State<HomeScreen> {
               : ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: keranjang.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final entry = keranjang[index];
                     return Container(
@@ -1075,7 +1099,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: 56,
                               height: 56,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
+                              errorBuilder: (_, _, _) => Container(
                                 width: 56,
                                 height: 56,
                                 color: _kremKartu,
@@ -1200,7 +1224,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: daftar.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final p = daftar[index];
               return Container(
@@ -1226,12 +1250,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: 4),
                         Text(
                           '${p.tanggal} • ${_formatRupiah(p.totalBayar)}',
-                          style: const TextStyle(fontSize: 12.5, color: Colors.black54),
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: Colors.black54,
+                          ),
                         ),
                       ],
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: _kremKartu,
                         borderRadius: BorderRadius.circular(8),
@@ -1289,7 +1319,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: provider.items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final item = provider.items[index];
               return Container(
@@ -1308,7 +1338,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         width: 54,
                         height: 54,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorBuilder: (_, _, _) => Container(
                           width: 54,
                           height: 54,
                           color: _kremKartu,
