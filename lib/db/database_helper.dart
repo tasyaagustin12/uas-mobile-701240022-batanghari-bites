@@ -10,7 +10,7 @@ class DatabaseHelper {
   static Database? _database;
 
   static const String _dbName = 'batanghari_bites.db';
-  static const int _dbVersion = 1;
+  static const int _dbVersion = 2;
   static const String tableProduk = 'produk';
 
   Future<Database> get database async {
@@ -27,6 +27,7 @@ class DatabaseHelper {
       path,
       version: _dbVersion,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
   }
 
@@ -38,7 +39,8 @@ class DatabaseHelper {
         kategori TEXT NOT NULL,
         harga INTEGER NOT NULL,
         stok INTEGER NOT NULL,
-        deskripsi TEXT NOT NULL
+        deskripsi TEXT NOT NULL,
+        gambar_asset TEXT NOT NULL
       )
     ''');
 
@@ -49,6 +51,7 @@ class DatabaseHelper {
         harga: 35000,
         stok: 18,
         deskripsi: 'Fermentasi durian pilihan khas Jambi dengan cita rasa gurih asam.',
+        gambarAsset: 'assets/images/Tempoyak Murni.png',
       ),
       const Produk(
         nama: 'Lempok Durian',
@@ -56,6 +59,7 @@ class DatabaseHelper {
         harga: 45000,
         stok: 25,
         deskripsi: 'Dodol durian legit khas Jambi yang dikemas praktis untuk oleh-oleh.',
+        gambarAsset: 'assets/images/Lempok Durian.png',
       ),
       const Produk(
         nama: 'Kopi Liberika Tungkal',
@@ -63,6 +67,7 @@ class DatabaseHelper {
         harga: 55000,
         stok: 14,
         deskripsi: 'Kopi liberika khas Tanjung Jabung dengan aroma nangka yang khas.',
+        gambarAsset: 'assets/images/Kopi Liberika Hangat.png',
       ),
       const Produk(
         nama: 'Madu Hutan Sialang',
@@ -70,11 +75,20 @@ class DatabaseHelper {
         harga: 85000,
         stok: 10,
         deskripsi: 'Madu hutan alami dari pohon sialang Jambi.',
+        gambarAsset: 'assets/images/Madu Hutan Sialang Jambi Alami.png',
       ),
     ];
 
     for (final item in initialProducts) {
       await db.insert(tableProduk, item.toMap());
+    }
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        "ALTER TABLE $tableProduk ADD COLUMN gambar_asset TEXT NOT NULL DEFAULT 'assets/images/Produk Camilan Batanghari Bites.png'",
+      );
     }
   }
 
