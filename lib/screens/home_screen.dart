@@ -963,14 +963,22 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             children: [
-              Image.asset(
-                'assets/images/Logo.png',
-                height: 44,
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => const Icon(
-                  Icons.eco_rounded,
-                  color: _hijauUtama,
-                  size: 36,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE2E8DF)),
+                ),
+                child: Image.asset(
+                  'assets/images/logoberanda.jpg',
+                  height: 36,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.eco_rounded,
+                    color: _hijauUtama,
+                    size: 32,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
