@@ -110,157 +110,171 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (context, setModalState) {
+            final maxSheetHeight = MediaQuery.of(context).size.height * 0.88;
             return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 18, 22),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        IconButton(
-                          onPressed: () => Navigator.pop(sheetContext),
-                          icon: const Icon(
-                            Icons.arrow_back_rounded,
-                            color: _hijauUtama,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: maxSheetHeight),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          IconButton(
+                            onPressed: () => Navigator.pop(sheetContext),
+                            icon: const Icon(
+                              Icons.arrow_back_rounded,
+                              color: _hijauUtama,
+                            ),
                           ),
-                        ),
-                        const Text(
-                          'Detail Produk',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: _hijauUtama,
+                          const Text(
+                            'Detail Produk',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: _hijauUtama,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 48),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: _buildFotoProduk(produk.gambarAsset, height: 190),
-                    ),
-                    const SizedBox(height: 14),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
+                          const SizedBox(width: 48),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
                         decoration: BoxDecoration(
                           color: _kremKartu,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Text(
-                          produk.kategori,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: _hijauUtama,
+                        padding: const EdgeInsets.all(8),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: _buildFotoProduk(
+                            produk.gambarAsset,
+                            fit: BoxFit.contain,
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      produk.nama,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: _teksGelap,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _formatRupiah(produk.harga),
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: _hijauAksen,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      produk.deskripsi.isNotEmpty
-                          ? '${produk.deskripsi} Stok: ${produk.stok}.'
-                          : 'Produk khas Jambi pilihan. Stok: ${produk.stok}.',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.4,
-                        color: _teksGelap,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        const Text(
-                          'Jumlah:',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: _teksGelap,
+                      const SizedBox(height: 14),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        IconButton.outlined(
-                          onPressed: jumlah > 1
-                              ? () => setModalState(() => jumlah--)
-                              : null,
-                          icon: const Icon(Icons.remove, size: 18),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: _kremKartu,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                           child: Text(
-                            '$jumlah',
+                            produk.kategori,
                             style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _hijauUtama,
                             ),
                           ),
                         ),
-                        IconButton.outlined(
-                          onPressed: (produk.stok > 0 && jumlah < maksStok)
-                              ? () => setModalState(() => jumlah++)
-                              : null,
-                          icon: const Icon(Icons.add, size: 18),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _hijauUtama,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        produk.nama,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: _teksGelap,
                         ),
                       ),
-                      onPressed: produk.stok <= 0
-                          ? null
-                          : () {
-                              context.read<ProdukProvider>().tambahKeKeranjang(
-                                produk,
-                                jumlah: jumlah,
-                              );
-                              Navigator.pop(sheetContext);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    '${produk.nama} ($jumlah) ditambahkan ke keranjang.',
+                      const SizedBox(height: 4),
+                      Text(
+                        _formatRupiah(produk.harga),
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: _hijauAksen,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        produk.deskripsi.isNotEmpty
+                            ? '${produk.deskripsi} Stok: ${produk.stok}.'
+                            : 'Produk khas Jambi pilihan. Stok: ${produk.stok}.',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: _teksGelap,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          const Text(
+                            'Jumlah:',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: _teksGelap,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          IconButton.outlined(
+                            onPressed: jumlah > 1
+                                ? () => setModalState(() => jumlah--)
+                                : null,
+                            icon: const Icon(Icons.remove, size: 18),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            child: Text(
+                              '$jumlah',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          IconButton.outlined(
+                            onPressed: (produk.stok > 0 && jumlah < maksStok)
+                                ? () => setModalState(() => jumlah++)
+                                : null,
+                            icon: const Icon(Icons.add, size: 18),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: _hijauUtama,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: produk.stok <= 0
+                            ? null
+                            : () {
+                                context.read<ProdukProvider>().tambahKeKeranjang(
+                                  produk,
+                                  jumlah: jumlah,
+                                );
+                                Navigator.pop(sheetContext);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      '${produk.nama} ($jumlah) ditambahkan ke keranjang.',
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
-                      child: Text(
-                        produk.stok <= 0 ? 'Stok Habis' : 'Tambah ke keranjang',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                                );
+                              },
+                        child: Text(
+                          produk.stok <= 0 ? 'Stok Habis' : 'Tambah ke keranjang',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );
