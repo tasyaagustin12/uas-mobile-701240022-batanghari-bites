@@ -753,12 +753,15 @@ class ProdukProvider extends ChangeNotifier {
     try {
       if (pesanan.id != null) {
         final db = await _siapkanTabelPesanan();
+        final dataUpdate = <String, Object?>{
+          'status': nextStatus,
+        };
+        if (selesaiIso != null) {
+          dataUpdate['selesai_sejak_iso'] = selesaiIso;
+        }
         await db.update(
           _tabelPesanan,
-          {
-            'status': nextStatus,
-            if (selesaiIso != null) 'selesai_sejak_iso': selesaiIso,
-          },
+          dataUpdate,
           where: 'id = ?',
           whereArgs: [pesanan.id],
         );
