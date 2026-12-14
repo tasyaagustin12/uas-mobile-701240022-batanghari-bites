@@ -18,16 +18,21 @@
 
 ## Tangkapan Layar (Screenshots)
 ![Beranda](screenshots/beranda.jpeg)
-![Detail Produk](screenshots/detail.jpeg)
+![Detail Produk](screenshots/detail_produk.jpeg)
 ![Keranjang](screenshots/keranjang.jpeg)
 ![Checkout](screenshots/cekout.jpeg)
-![Riwayat Pesanan](screenshots/pesanan.jpeg)
-![Kelola Produk](screenshots/kelola_produk.jpeg)
+![Pesanan Saya](screenshots/pesanan.jpeg)
+![Tambah Produk](screenshots/tambah_produk.jpeg)
+![Produk Berhasil Ditambahkan](screenshots/produk_berhasil_ditambahkan.jpeg)
+![Perbarui Produk](screenshots/perbarui_produk.jpeg)
+![Produk Berhasil Diperbarui](screenshots/produk_berhasil_diperbarui.jpeg)
+![Hapus Produk](screenshots/hapus_produk.jpeg)
 
 ## Teknologi & Arsitektur
 - **Framework & Bahasa:** Flutter (Dart SDK)
 - **State Management:** `provider`
 - **Penyimpanan Data Lokal:** SQLite menggunakan paket `sqflite` dan `path`
+- **Launcher Icon:** `flutter_launcher_icons` (`assets/images/logo.png`)
 
 ## Rilis & Unduhan APK (`v1.0.0`)
 - **Versi Rilis:** `v1.0.0`
