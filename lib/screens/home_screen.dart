@@ -50,6 +50,23 @@ class _HomeScreenState extends State<HomeScreen> {
     return 'Rp ${buffer.toString()}';
   }
 
+  String? _validasiNoHp(String? value) {
+    final raw = (value ?? '').replaceAll(RegExp(r'[\s\-]'), '');
+    if (raw.isEmpty) {
+      return 'Nomor HP wajib diisi';
+    }
+    if (!RegExp(r'^\d+$').hasMatch(raw)) {
+      return 'Nomor HP hanya boleh berisi angka';
+    }
+    if (!raw.startsWith('08') && !raw.startsWith('62')) {
+      return 'Nomor HP harus diawali 08 atau 62';
+    }
+    if (raw.length < 10 || raw.length > 14) {
+      return 'Nomor HP harus 10–14 digit';
+    }
+    return null;
+  }
+
   Widget _buildFotoProduk(
     String assetPath, {
     double? height,
@@ -254,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _bukaCheckout(ProdukProvider provider) async {
-    final namaController = TextEditingController(text: 'Tasya');
+    final namaController = TextEditingController();
     final hpController = TextEditingController();
     final alamatController = TextEditingController();
     final formKey = GlobalKey<FormState>();
@@ -303,20 +320,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: namaController,
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Nama Penerima',
+                      hintText: 'Masukkan nama penerima',
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(),
                     ),
-                    validator: (v) => (v == null || v.trim().isEmpty)
-                        ? 'Nama wajib diisi'
-                        : null,
+                    validator: (v) {
+                      final trimmed = v?.trim() ?? '';
+                      if (trimmed.isEmpty) return 'Nama penerima wajib diisi';
+                      if (trimmed.length < 2) {
+                        return 'Nama penerima minimal 2 karakter';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: hpController,
                     keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Nomor HP',
                       hintText: '08xxxxxxxxxx',
@@ -324,9 +349,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       fillColor: Colors.white,
                       border: OutlineInputBorder(),
                     ),
-                    validator: (v) => (v == null || v.trim().isEmpty)
-                        ? 'Nomor HP wajib diisi'
-                        : null,
+                    validator: _validasiNoHp,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -334,13 +357,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     maxLines: 2,
                     decoration: const InputDecoration(
                       labelText: 'Alamat pengiriman',
+                      hintText: 'Masukkan alamat lengkap pengiriman',
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(),
                     ),
-                    validator: (v) => (v == null || v.trim().isEmpty)
-                        ? 'Alamat pengiriman wajib diisi'
-                        : null,
+                    validator: (v) {
+                      final trimmed = v?.trim() ?? '';
+                      if (trimmed.isEmpty) {
+                        return 'Alamat pengiriman wajib diisi';
+                      }
+                      if (trimmed.length < 8) {
+                        return 'Alamat terlalu singkat, tulis alamat lengkap';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 14),
                   Row(
@@ -375,9 +406,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     onPressed: () async {
                       if (!formKey.currentState!.validate()) return;
+                      final hpBersih = hpController.text.trim().replaceAll(
+                        RegExp(r'[\s\-]'),
+                        '',
+                      );
                       final ok = await provider.buatPesanan(
                         namaPenerima: namaController.text.trim(),
-                        noHp: hpController.text.trim(),
+                        noHp: hpBersih,
                         alamat: alamatController.text.trim(),
                       );
                       if (sheetContext.mounted) {
@@ -403,6 +438,234 @@ class _HomeScreenState extends State<HomeScreen> {
         const SnackBar(content: Text('Pesanan berhasil dibuat!')),
       );
     }
+  }
+
+  void _bukaDetailPesanan(PesananItem pesanan) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _kremLatar,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return Consumer<ProdukProvider>(
+          builder: (ctx, provider, _) {
+            final terkini = provider.riwayatPesanan.firstWhere(
+              (item) =>
+                  (pesanan.id != null && item.id == pesanan.id) ||
+                  (item.kode == pesanan.kode &&
+                      item.tanggalIso == pesanan.tanggalIso),
+              orElse: () => pesanan,
+            );
+            final currentStep = ProdukProvider.urutanStatusPesanan
+                .indexOf(terkini.status)
+                .clamp(0, ProdukProvider.urutanStatusPesanan.length - 1);
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 22),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            terkini.kode,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: _hijauUtama,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _kremKartu,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              terkini.status,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: _hijauUtama,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        formatTanggalIndo(terkini.tanggalIso),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: Colors.black54,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'Perkembangan Proses',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: _teksGelap,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: List.generate(
+                          ProdukProvider.urutanStatusPesanan.length,
+                          (i) {
+                            final label = ProdukProvider.urutanStatusPesanan[i];
+                            final aktif = i <= currentStep;
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: aktif ? _hijauUtama : Colors.white,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: aktif
+                                      ? _hijauUtama
+                                      : const Color(0xFFD6DFD3),
+                                ),
+                              ),
+                              child: Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: aktif ? Colors.white : Colors.black54,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const Divider(height: 22),
+                      const Text(
+                        'Data Penerima',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: _teksGelap,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Nama: ${terkini.namaPenerima.isEmpty ? '-' : terkini.namaPenerima}',
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      Text(
+                        'No. HP: ${terkini.noHp.isEmpty ? '-' : terkini.noHp}',
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      Text(
+                        'Alamat: ${terkini.alamat.isEmpty ? '-' : terkini.alamat}',
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      const Divider(height: 22),
+                      const Text(
+                        'Barang yang Dipesan',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: _teksGelap,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (terkini.detailItems.isEmpty)
+                        Text(
+                          'Total ${terkini.jumlahItem} item',
+                          style: const TextStyle(fontSize: 13),
+                        )
+                      else
+                        ...terkini.detailItems.map(
+                          (item) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '${item.nama} (x${item.jumlah})',
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+                                ),
+                                Text(
+                                  _formatRupiah(item.subtotal),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      const Divider(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total bayar',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            _formatRupiah(terkini.totalBayar),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: _hijauUtama,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (terkini.statusBerikutnya != null) ...[
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _hijauUtama,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 13),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: () async {
+                            await ctx
+                                .read<ProdukProvider>()
+                                .lanjutkanStatusPesanan(terkini);
+                          },
+                          child: Text(
+                            'Ubah status ke "${terkini.statusBerikutnya}"',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   Future<void> _bukaFormProduk({Produk? produk}) async {
@@ -1221,65 +1484,83 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 12),
         Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: daftar.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (context, index) {
-              final p = daftar[index];
-              return Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2E8DF)),
+          child: daftar.isEmpty
+              ? const Center(child: Text('Belum ada pesanan.'))
+              : ListView.separated(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: daftar.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final p = daftar[index];
+                    return InkWell(
+                      onTap: () => _bukaDetailPesanan(p),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFE2E8DF)),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    p.kode,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${p.tanggal} • ${_formatRupiah(p.totalBayar)}',
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: _kremKartu,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    p.status,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: _hijauUtama,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                const Icon(
+                                  Icons.chevron_right,
+                                  color: Colors.black45,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          p.kode,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14.5,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${p.tanggal} • ${_formatRupiah(p.totalBayar)}',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: Colors.black54,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _kremKartu,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        p.status,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: _hijauUtama,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
         ),
       ],
     );
