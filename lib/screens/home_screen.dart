@@ -961,52 +961,57 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8DF)),
-                ),
-                child: Image.asset(
-                  'assets/images/logoberanda.jpg',
-                  height: 36,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => const Icon(
-                    Icons.eco_rounded,
-                    color: _hijauUtama,
-                    size: 32,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'BATANGHARI',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+          Expanded(
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 136,
+                  height: 44,
+                  child: Image.asset(
+                    'assets/images/logoberanda.png',
+                    fit: BoxFit.contain,
+                    alignment: Alignment.centerLeft,
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.eco_rounded,
                       color: _hijauUtama,
-                      letterSpacing: 0.6,
+                      size: 36,
                     ),
                   ),
-                  Text(
-                    'BITES',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFB45309),
-                      letterSpacing: 1.4,
-                    ),
+                ),
+                const SizedBox(width: 8),
+                const Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'BATANGHARI',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: _hijauUtama,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                      Text(
+                        'BITES',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFB45309),
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
           InkWell(
             onTap: () => setState(() => _selectedNav = 1),
             borderRadius: BorderRadius.circular(12),
